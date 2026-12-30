@@ -62,3 +62,4 @@ flutter test
 [Текст вывода make apk](docs/build-output.txt)
 
 ![Изображение вывода команды с путём к APK](docs/build-output.png)
+# -6-2
