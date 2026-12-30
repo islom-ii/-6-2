@@ -1,4 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:talker_flutter/talker_flutter.dart';
+
+final talker = TalkerFlutter.init();
 
 const _ink = Color(0xff102e49);
 const _blue = Color(0xff0964df);
@@ -39,18 +42,51 @@ class _WaterPageState extends State<WaterPage> {
   int total = 0;
 
   void add(int amount) {
+    talker.info('Нажата кнопка + $amount мл');
     setState(() => total += amount);
   }
 
   void reset() {
+    talker.info('Нажата кнопка Сбросить');
     setState(() => total = 0);
+  }
+
+  void simulateError() {
+    talker.info('Нажата кнопка Ошибка');
+    try {
+      throw Exception('Тестовая ошибка трекера');
+    } catch (e, st) {
+      talker.handle(e, st);
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(content: Text('Ошибка записана в журнал Talker')),
+        );
+    }
+  }
+
+  void openLogs() {
+    talker.info('Нажата кнопка Журнал');
+    Navigator.push(
+      context,
+      MaterialPageRoute<void>(builder: (_) => TalkerScreen(talker: talker)),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final progress = (total / goal).clamp(0.0, 1.0);
     return Scaffold(
-      appBar: AppBar(title: Text(widget.title)),
+      appBar: AppBar(
+        title: Text(widget.title),
+        actions: [
+          IconButton(
+            tooltip: 'Журнал',
+            onPressed: openLogs,
+            icon: const Icon(Icons.receipt_long_outlined),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -176,6 +212,14 @@ class _WaterPageState extends State<WaterPage> {
                         onPressed: reset,
                         icon: const Icon(Icons.refresh),
                         label: const Text('Сбросить'),
+                      ),
+                      TextButton.icon(
+                        onPressed: simulateError,
+                        style: TextButton.styleFrom(
+                          foregroundColor: Theme.of(context).colorScheme.error,
+                        ),
+                        icon: const Icon(Icons.error_outline),
+                        label: const Text('Ошибка'),
                       ),
                     ],
                   ),

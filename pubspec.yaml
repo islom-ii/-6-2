@@ -10,6 +10,7 @@ dependencies:
   flutter:
     sdk: flutter
   material_ui: ^1.1.0
+  talker_flutter: ^5.4.1
 
 dev_dependencies:
   flutter_test:
